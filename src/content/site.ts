@@ -1,0 +1,73 @@
+// Business details shown across the site. Shop settings that change often (WhatsApp number,
+// announcement, offer banner) are editable in /admin → Shop settings; these are the defaults.
+
+export const site = {
+  name: "JOGI Creative Gifts",
+  owner: "Karthik Jogi",
+  tagline: "Where Every Gift Tells a Story",
+  description:
+    "Customised photo frames, crystal frames, photo lamps, photo rakhis, name pens and personalised gifts — made in Tandur and delivered all over India. Order on WhatsApp.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://jogi-creative-gifts.vercel.app",
+  phoneDisplay: "96425 68410",
+  /** WhatsApp number in international format, digits only. */
+  whatsapp: "919642568410",
+  address: {
+    line: "Shivaji Chowk to VVHS Road",
+    city: "Tandur",
+    district: "Vikarabad",
+    state: "Telangana",
+  },
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=JOGI+Creative+Gifts+Shivaji+Chowk+Tandur+Telangana",
+  instagram: "https://www.instagram.com/jogicreativegifts/",
+  facebook: "https://www.facebook.com/profile.php?id=61577768154638",
+  edits: "https://www.instagram.com/jogiedits03/",
+  youtube: "https://www.youtube.com/@jogieditsjogi",
+};
+
+export type ShopSettings = {
+  /** Thin strip above the header; empty hides it. */
+  announcement: string;
+  /** Big promo banner on the homepage; empty title hides it. */
+  offer: { title: string; text: string; productSlug: string };
+  whatsapp: string;
+};
+
+export const defaultSettings: ShopSettings = {
+  announcement: "🚚 Delivery all over India · Prepaid orders only (no COD) · Send your photo on WhatsApp",
+  offer: {
+    title: "Photo Rakhi offer — buy 4, get 1 free",
+    text: "Customised photo rakhis from ₹49. Send us your favourite photo and we'll make it in a day.",
+    productSlug: "photo-rakhi",
+  },
+  whatsapp: site.whatsapp,
+};
+
+export const steps = [
+  { title: "Pick your gift", text: "Choose a product, size and the name or message you want on it." },
+  { title: "Send it on WhatsApp", text: "Your order opens in WhatsApp, ready to send. Attach your photos in the same chat." },
+  { title: "Approve the design", text: "We share a preview of your gift. Pay by UPI once you're happy with it." },
+  { title: "Delivered to you", text: "Pick it up at our Tandur shop, or we courier it anywhere in India." },
+];
+
+export const faqs = [
+  {
+    q: "How do I send my photos?",
+    a: "After you tap “Order on WhatsApp”, your order details open in WhatsApp. Send the photos in the same chat — original, full-size photos give the best print.",
+  },
+  {
+    q: "Do you deliver outside Tandur?",
+    a: "Yes, we courier all over India. Delivery charges depend on the size of the gift and are confirmed in chat before you pay.",
+  },
+  {
+    q: "How do I pay?",
+    a: "UPI (GPay, PhonePe, Paytm) or bank transfer, after you approve the design. We don't take cash on delivery.",
+  },
+  {
+    q: "How long does it take?",
+    a: "Most gifts are ready in 1–3 days. Crystal frames, lamps and large frames can take a little longer. Need it urgently? Tell us the date in your order.",
+  },
+  {
+    q: "Can I see the design before it's made?",
+    a: "Yes. For every customised gift we send you a preview on WhatsApp, and we only print once you approve it.",
+  },
+];
