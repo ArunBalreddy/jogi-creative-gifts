@@ -31,7 +31,7 @@ const structuredData = {
   description: site.description,
   url: site.url,
   image: `${site.url}/products/crystal-frame.jpg`,
-  logo: `${site.url}/brand/logo.png`,
+  logo: `${site.url}/brand/logo-full.png`,
   telephone: `+${site.whatsapp}`,
   address: {
     "@type": "PostalAddress",

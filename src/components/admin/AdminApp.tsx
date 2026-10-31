@@ -64,7 +64,7 @@ export default function AdminApp({
       <header className="sticky top-0 z-30 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={760} height={410} className="h-9 w-auto" />
+            <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={900} height={464} className="h-9 w-auto" />
             <span className="hidden text-xs font-bold uppercase tracking-[0.2em] text-teal sm:inline">Shop admin</span>
           </div>
           <div className="flex items-center gap-2">

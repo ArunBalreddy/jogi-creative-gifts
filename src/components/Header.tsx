@@ -19,7 +19,7 @@ export default function Header({ announcement }: { announcement: string }) {
       <header className="sticky top-0 z-40 border-b border-line bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
           <Link href="/" className="shrink-0" aria-label="JOGI Creative Gifts — home">
-            <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={760} height={410} priority className="h-11 w-auto sm:h-12" />
+            <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={900} height={464} priority className="h-12 w-auto sm:h-14" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
             {nav.map((n) => (

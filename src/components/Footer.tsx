@@ -9,8 +9,8 @@ export default async function Footer({ categories, whatsapp }: { categories: Cat
     <footer className="mt-auto bg-ink text-white/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <div className="inline-block rounded-2xl bg-background px-4 py-3">
-            <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={760} height={410} className="h-14 w-auto" />
+          <div className="inline-block">
+            <Image src="/brand/logo-full.png" alt="JOGI Creative Gifts — Where Every Gift Tells a Story" width={1000} height={665} className="h-24 w-auto" />
           </div>
           <p className="mt-5 max-w-sm font-display text-xl italic text-white">“{site.tagline}”</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">

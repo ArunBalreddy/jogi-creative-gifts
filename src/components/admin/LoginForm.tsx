@@ -15,7 +15,7 @@ export default function LoginForm({ setup }: { setup: "ready" | "unconfigured" |
   return (
     <div className="w-full max-w-sm">
       <div className="mb-8 flex flex-col items-center text-center">
-        <Image src="/brand/logo.png" alt="JOGI Creative Gifts" width={760} height={410} priority className="h-20 w-auto" />
+        <Image src="/brand/logo-full.png" alt="JOGI Creative Gifts" width={1000} height={665} priority className="h-32 w-auto" />
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-teal">Shop admin</p>
       </div>
 
