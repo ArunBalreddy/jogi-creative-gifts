@@ -57,6 +57,11 @@ export default async function Footer({ categories, whatsapp }: { categories: Cat
               </a>
             </li>
             <li>
+              <Link href="/review" className="font-semibold text-gold hover:text-white">
+                ★ Write a review
+              </Link>
+            </li>
+            <li>
               AI videos &amp; editing:{" "}
               <a href={site.edits} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-white">
                 @jogiedits03

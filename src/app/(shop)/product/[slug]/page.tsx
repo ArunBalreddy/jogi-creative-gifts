@@ -105,14 +105,21 @@ async function ProductDetails({ params }: Pick<PageProps<"/product/[slug]">, "pa
         </div>
       </div>
 
-      {reviews.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-display text-2xl font-semibold sm:text-3xl">What customers say</h2>
+      <section className="mt-20">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl">{reviews.length ? "What customers say" : "Reviews"}</h2>
+          <Link href={`/review?product=${product.slug}`} className="rounded-full border-2 border-ink px-5 py-2.5 text-sm font-semibold hover:bg-ink hover:text-white">
+            ★ Write a review
+          </Link>
+        </div>
+        {reviews.length ? (
           <div className="mt-6">
             <ReviewCards reviews={reviews} products={[]} />
           </div>
-        </section>
-      )}
+        ) : (
+          <p className="mt-3 text-muted">No reviews for this gift yet. Bought it? Be the first to tell others how it turned out.</p>
+        )}
+      </section>
 
       {related.length + more.length > 0 && (
         <section className="mt-24">

@@ -2,7 +2,17 @@
 // (so the admin can be tried without a Cloudinary account). Production without Cloudinary is read-only.
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { cloudinaryConfig, readPrivateJson, readPublicJson, writePrivateJson, writePublicJson } from "./cloudinary";
+import {
+  addFolderJson,
+  cloudinaryConfig,
+  listFolderJson,
+  readFolderJson,
+  readPrivateJson,
+  readPublicJson,
+  removeFolderJson,
+  writePrivateJson,
+  writePublicJson,
+} from "./cloudinary";
 
 export type StorageMode = "cloudinary" | "dev" | "none";
 
@@ -42,5 +52,51 @@ export async function writeDoc(doc: Doc, data: unknown) {
     await fs.mkdir(DEV_DIR, { recursive: true });
     return fs.writeFile(path.join(DEV_DIR, `${doc}.json`), json);
   }
+  throw new Error(NOT_CONNECTED);
+}
+
+// Reviews sent by customers wait here, one small file each (so two at once never clash), until the
+// admin approves or deletes them.
+const INBOX = "jogi-gifts/reviews/inbox";
+const DEV_INBOX = path.join(DEV_DIR, "reviews-inbox");
+
+export async function inboxAdd(id: string, data: unknown) {
+  const json = JSON.stringify(data);
+  const cfg = cloudinaryConfig();
+  if (cfg) return addFolderJson(cfg, INBOX, id, json);
+  if (storageMode() === "dev") {
+    await fs.mkdir(DEV_INBOX, { recursive: true });
+    return fs.writeFile(path.join(DEV_INBOX, `${id}.json`), json);
+  }
+  throw new Error(NOT_CONNECTED);
+}
+
+export async function inboxList(): Promise<unknown[]> {
+  const cfg = cloudinaryConfig();
+  if (cfg) return listFolderJson(cfg, INBOX);
+  if (storageMode() !== "dev") return [];
+  const names = await fs.readdir(DEV_INBOX).catch(() => [] as string[]);
+  const files = await Promise.all(
+    names
+      .filter((n) => n.endsWith(".json"))
+      .map((n) => fs.readFile(path.join(DEV_INBOX, n), "utf8").then(JSON.parse).catch(() => null)),
+  );
+  return files.filter((f) => f !== null);
+}
+
+export async function inboxRead(id: string): Promise<unknown | null> {
+  const cfg = cloudinaryConfig();
+  if (cfg) return readFolderJson(cfg, INBOX, id);
+  if (storageMode() !== "dev") return null;
+  return fs
+    .readFile(path.join(DEV_INBOX, `${id}.json`), "utf8")
+    .then(JSON.parse)
+    .catch(() => null);
+}
+
+export async function inboxRemove(id: string) {
+  const cfg = cloudinaryConfig();
+  if (cfg) return removeFolderJson(cfg, INBOX, id);
+  if (storageMode() === "dev") return fs.rm(path.join(DEV_INBOX, `${id}.json`), { force: true });
   throw new Error(NOT_CONNECTED);
 }

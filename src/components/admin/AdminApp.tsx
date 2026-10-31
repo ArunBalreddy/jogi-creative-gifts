@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { logoutAction, saveCatalogAction } from "@/app/admin/actions";
 import type { Catalog } from "@/lib/catalog";
+import type { PendingReview } from "@/lib/reviews";
 import type { StorageMode } from "@/lib/storage";
 import CategoriesAdmin from "./CategoriesAdmin";
 import ProductsAdmin from "./ProductsAdmin";
@@ -16,17 +17,20 @@ type Tab = "products" | "categories" | "reviews" | "settings" | "account";
 /** The whole shop is edited as one draft and saved with one button, so a half-finished edit never goes live. */
 export default function AdminApp({
   initial,
+  pending: initialPending,
   storage,
   username,
   loadError,
 }: {
   initial: Catalog;
+  pending: PendingReview[];
   storage: StorageMode;
   username: string;
   loadError?: string;
 }) {
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
+  const [pending, setPending] = useState(initialPending);
   const [tab, setTab] = useState<Tab>("products");
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
@@ -56,7 +60,7 @@ export default function AdminApp({
   const tabs: { id: Tab; label: string }[] = [
     { id: "products", label: `Products (${draft.products.length})` },
     { id: "categories", label: "Categories" },
-    { id: "reviews", label: `Reviews (${draft.reviews.length})` },
+    { id: "reviews", label: pending.length ? `Reviews · ${pending.length} new` : `Reviews (${draft.reviews.length})` },
     { id: "settings", label: "Shop settings" },
     { id: "account", label: "Account" },
   ];
@@ -125,7 +129,20 @@ export default function AdminApp({
           />
         )}
         {tab === "reviews" && (
-          <ReviewsAdmin reviews={draft.reviews} products={draft.products} readOnly={readOnly} onChange={(reviews) => setDraft((d) => ({ ...d, reviews }))} />
+          <ReviewsAdmin
+            reviews={draft.reviews}
+            products={draft.products}
+            readOnly={readOnly}
+            onChange={(reviews) => setDraft((d) => ({ ...d, reviews }))}
+            pending={pending}
+            onPending={setPending}
+            onApproved={(review) => {
+              // Already saved on the server — add it to both copies so it doesn't count as an unsaved change.
+              const add = (c: Catalog) => (c.reviews.some((r) => r.id === review.id) ? c : { ...c, reviews: [review, ...c.reviews] });
+              setSaved(add);
+              setDraft(add);
+            }}
+          />
         )}
         {tab === "settings" && (
           <SettingsAdmin settings={draft.settings} products={draft.products} readOnly={readOnly} onChange={(settings) => setDraft((d) => ({ ...d, settings }))} />

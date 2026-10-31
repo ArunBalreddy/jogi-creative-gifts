@@ -309,6 +309,24 @@ export default async function Home() {
           <div className="mt-10">
             <ReviewCards reviews={reviews.slice(0, 6)} products={products} />
           </div>
+          <div className="mt-8 text-center">
+            <Link href="/review" className="inline-block rounded-full border-2 border-ink px-6 py-3 font-semibold hover:bg-ink hover:text-white">
+              ★ Write a review
+            </Link>
+          </div>
+        </section>
+      )}
+      {reviews.length === 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-6 sm:p-8">
+            <div>
+              <p className="font-display text-2xl font-semibold">Got a gift from us?</p>
+              <p className="mt-1 text-muted">Tell us how you liked it — your review helps other customers choose.</p>
+            </div>
+            <Link href="/review" className="rounded-full bg-ink px-6 py-3.5 font-semibold text-white hover:bg-teal-deep">
+              ★ Write a review
+            </Link>
+          </div>
         </section>
       )}
 

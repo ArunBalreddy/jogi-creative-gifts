@@ -5,7 +5,9 @@ import { updateTag } from "next/cache";
 import { changeCredentials, requireAdmin, signIn, signOut } from "@/lib/admin-auth";
 import { CATALOG_TAG, saveCatalog, type Catalog } from "@/lib/catalog";
 import { cloudinaryConfig, signUploadParams } from "@/lib/cloudinary";
+import { approvePending, deletePending, listPending, type PendingReview } from "@/lib/reviews";
 import { storageMode } from "@/lib/storage";
+import type { Review } from "@/content/catalog";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -56,4 +58,41 @@ export async function uploadTicketAction(): Promise<UploadTicket> {
   if (cfg) return { mode: "cloudinary", ...signUploadParams(cfg, "jogi-gifts/products") };
   if (storageMode() === "dev") return { mode: "dev" };
   return { mode: "none", error: "Uploads need Cloudinary — add CLOUDINARY_URL in Vercel." };
+}
+
+// ── reviews sent by customers ──
+
+const PENDING_ID = /^c-[a-z0-9-]{1,40}$/;
+
+export async function listPendingAction(): Promise<{ ok: true; pending: PendingReview[] } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    return { ok: true, pending: await listPending() };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Couldn't check for new reviews." };
+  }
+}
+
+/** Publishes a customer's review on the shop. */
+export async function approveReviewAction(id: string): Promise<{ ok: true; review: Review } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    if (!PENDING_ID.test(id)) throw new Error("Unknown review.");
+    const review = await approvePending(id);
+    updateTag(CATALOG_TAG);
+    return { ok: true, review };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Couldn't publish the review." };
+  }
+}
+
+export async function deletePendingAction(id: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    await requireAdmin();
+    if (!PENDING_ID.test(id)) throw new Error("Unknown review.");
+    await deletePending(id);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Couldn't delete the review." };
+  }
 }

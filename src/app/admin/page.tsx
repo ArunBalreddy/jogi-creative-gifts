@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import AdminApp from "@/components/admin/AdminApp";
 import { currentUsername, isAdmin } from "@/lib/admin-auth";
 import { defaultCatalog, getCatalogForAdmin, type Catalog } from "@/lib/catalog";
+import { listPending, type PendingReview } from "@/lib/reviews";
 import { storageMode } from "@/lib/storage";
 
 export const metadata: Metadata = {
@@ -30,5 +31,11 @@ async function Dashboard() {
     catalog = defaultCatalog();
     loadError = err instanceof Error ? err.message : "Couldn't load the saved shop.";
   }
-  return <AdminApp initial={catalog} storage={storageMode()} username={await currentUsername()} loadError={loadError} />;
+  let pending: PendingReview[] = [];
+  try {
+    pending = await listPending();
+  } catch {} // the Reviews tab has a "Check for new" button
+  return (
+    <AdminApp initial={catalog} pending={pending} storage={storageMode()} username={await currentUsername()} loadError={loadError} />
+  );
 }
