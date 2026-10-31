@@ -32,6 +32,8 @@ export type ShopSettings = {
   whatsapp: string;
   /** Optional gift wrap offered on every product; price null = "price confirmed in chat". */
   giftWrap: { enabled: boolean; price: number | null };
+  /** true: customers' reviews go live as soon as they're sent; false: they wait for the admin to publish them. */
+  reviewsAutoPublish: boolean;
 };
 
 export const defaultSettings: ShopSettings = {
@@ -43,6 +45,7 @@ export const defaultSettings: ShopSettings = {
   },
   whatsapp: site.whatsapp,
   giftWrap: { enabled: true, price: null },
+  reviewsAutoPublish: false,
 };
 
 export const steps = [

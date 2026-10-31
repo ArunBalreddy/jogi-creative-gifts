@@ -28,7 +28,9 @@ export default function ReviewForm({ products }: { products: { slug: string; nam
       <div className="mt-8 rounded-3xl border border-line bg-white p-8 text-center">
         <p className="text-5xl">🎉</p>
         <h2 className="mt-4 font-display text-2xl font-semibold">Thank you for your review!</h2>
-        <p className="mt-2 text-muted">It will appear on the website once we&apos;ve had a look at it.</p>
+        <p className="mt-2 text-muted">
+          {state.live ? "Your review is now on our website. 💛" : "It will appear on the website once we've had a look at it."}
+        </p>
         <Link href="/shop" className="mt-6 inline-block rounded-full bg-ink px-7 py-3.5 font-semibold text-white hover:bg-teal-deep">
           Back to the shop
         </Link>

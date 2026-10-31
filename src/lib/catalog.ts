@@ -13,7 +13,7 @@ import {
 } from "@/content/catalog";
 import { defaultSettings, type ShopSettings } from "@/content/site";
 import { cloudinaryConfig } from "./cloudinary";
-import { readDoc, writeDoc } from "./storage";
+import { inboxList, readDoc, writeDoc } from "./storage";
 
 export const CATALOG_TAG = "catalog";
 
@@ -42,12 +42,34 @@ export async function getCatalog(): Promise<Catalog> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("max");
+  let catalog: Catalog;
   try {
     const saved = await readDoc("catalog", false);
-    return saved ? validateCatalog(saved) : defaultCatalog();
+    catalog = saved ? validateCatalog(saved) : defaultCatalog();
   } catch (err) {
     console.error("Couldn't load the saved catalog; showing the built-in one.", err);
     return defaultCatalog();
+  }
+  if (!catalog.settings.reviewsAutoPublish) return catalog;
+  // Instant publishing: reviews still in the inbox are shown too (newest first), until the admin marks them seen or deletes them.
+  try {
+    const known = new Set(catalog.reviews.map((r) => r.id));
+    const fresh = (await inboxList())
+      .map((raw) => raw as Review & { createdAt?: string })
+      .filter((r) => r && typeof r.id === "string" && typeof r.name === "string" && typeof r.text === "string" && !known.has(r.id))
+      .sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")))
+      .map((r) => ({
+        id: r.id,
+        name: String(r.name).slice(0, 40),
+        place: String(r.place ?? "").slice(0, 40),
+        rating: Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5)),
+        text: String(r.text).slice(0, 600),
+        product: catalog.products.some((p) => p.slug === r.product) ? r.product : "",
+      }));
+    return { ...catalog, reviews: [...fresh, ...catalog.reviews] };
+  } catch (err) {
+    console.error("Couldn't load new reviews.", err);
+    return catalog;
   }
 }
 
@@ -181,6 +203,7 @@ export function validateCatalog(input: unknown): Catalog {
       enabled: s.giftWrap ? Boolean(s.giftWrap.enabled) : defaultSettings.giftWrap.enabled,
       price: price(s.giftWrap?.price, "Gift wrap price"),
     },
+    reviewsAutoPublish: Boolean(s.reviewsAutoPublish),
   };
 
   const reviewIds = new Set<string>();

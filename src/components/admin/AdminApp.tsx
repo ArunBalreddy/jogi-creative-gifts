@@ -136,6 +136,9 @@ export default function AdminApp({
             onChange={(reviews) => setDraft((d) => ({ ...d, reviews }))}
             pending={pending}
             onPending={setPending}
+            autoPublish={draft.settings.reviewsAutoPublish}
+            savedAutoPublish={saved.settings.reviewsAutoPublish}
+            onAutoPublish={(reviewsAutoPublish) => setDraft((d) => ({ ...d, settings: { ...d.settings, reviewsAutoPublish } }))}
             onApproved={(review) => {
               // Already saved on the server — add it to both copies so it doesn't count as an unsaved change.
               const add = (c: Catalog) => (c.reviews.some((r) => r.id === review.id) ? c : { ...c, reviews: [review, ...c.reviews] });

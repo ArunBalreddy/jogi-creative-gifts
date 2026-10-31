@@ -91,6 +91,7 @@ export async function deletePendingAction(id: string): Promise<{ ok: boolean; er
     await requireAdmin();
     if (!PENDING_ID.test(id)) throw new Error("Unknown review.");
     await deletePending(id);
+    updateTag(CATALOG_TAG); // with instant publishing it was live — take it off the shop
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Couldn't delete the review." };
