@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Category } from "@/content/catalog";
 import { site } from "@/content/site";
 import { FacebookIcon, InstagramIcon, PinIcon, WhatsAppIcon } from "./icons";
@@ -33,10 +34,9 @@ export default async function Footer({ categories, whatsapp }: { categories: Cat
           <ul className="mt-4 space-y-2.5 text-sm">
             {categories.map((c) => (
               <li key={c.slug}>
-                {/* Plain link: a hash-only change fires "hashchange", so it also switches the filter when already on /shop. */}
-                <a href={`/shop#${c.slug}`} className="hover:text-white">
+                <Link href={`/shop?c=${c.slug}`} className="hover:text-white">
                   {c.name}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

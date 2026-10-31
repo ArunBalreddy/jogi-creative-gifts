@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ProductCard from "@/components/ProductCard";
+import ReviewCards from "@/components/ReviewCards";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductOrder from "@/components/product/ProductOrder";
 import { builtInProducts } from "@/content/catalog";
 import { site } from "@/content/site";
 import { getCatalog, visible } from "@/lib/catalog";
-import { fromPrice, priceLabel } from "@/lib/shop";
+import { discount, fromPrice, priceLabel, rupees } from "@/lib/shop";
 
 // Built-in products are prerendered; products added in the admin render on first visit, then stay cached.
 export function generateStaticParams() {
@@ -44,6 +45,8 @@ async function ProductDetails({ params }: Pick<PageProps<"/product/[slug]">, "pa
   const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
   const more = related.length < 4 ? products.filter((p) => p.featured && p.category !== product.category).slice(0, 4 - related.length) : [];
   const price = fromPrice(product);
+  const off = discount(product);
+  const reviews = catalog.reviews.filter((r) => r.product === product.slug);
 
   const structured = {
     "@context": "https://schema.org",
@@ -67,7 +70,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/product/[slug]">, "pa
         {category && (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/shop#${category.slug}`} className="hover:text-teal">
+            <Link href={`/shop?c=${category.slug}`} className="hover:text-teal">
               {category.name}
             </Link>
           </>
@@ -78,7 +81,15 @@ async function ProductDetails({ params }: Pick<PageProps<"/product/[slug]">, "pa
         <ProductGallery images={product.images} name={product.name} badge={product.badge} />
         <div>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{product.name}</h1>
-          <p className="mt-3 text-xl font-semibold text-teal-deep">{priceLabel(product)}</p>
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-3 text-xl font-semibold text-teal-deep">
+            {priceLabel(product)}
+            {off && (
+              <>
+                <span className="text-base font-normal text-muted line-through">MRP {rupees(off.mrp)}</span>
+                <span className="rounded-full bg-teal px-2.5 py-0.5 text-xs font-bold text-white">Save {off.pct}%</span>
+              </>
+            )}
+          </p>
           {product.description && <p className="mt-5 leading-relaxed text-muted">{product.description}</p>}
           {product.highlights.length > 0 && (
             <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
@@ -90,9 +101,18 @@ async function ProductDetails({ params }: Pick<PageProps<"/product/[slug]">, "pa
               ))}
             </ul>
           )}
-          <ProductOrder product={product} />
+          <ProductOrder product={product} giftWrap={catalog.settings.giftWrap} />
         </div>
       </div>
+
+      {reviews.length > 0 && (
+        <section className="mt-20">
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl">What customers say</h2>
+          <div className="mt-6">
+            <ReviewCards reviews={reviews} products={[]} />
+          </div>
+        </section>
+      )}
 
       {related.length + more.length > 0 && (
         <section className="mt-24">

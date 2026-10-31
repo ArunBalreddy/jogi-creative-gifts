@@ -23,7 +23,45 @@ export type Product = {
   badge?: string;
   featured?: boolean;
   hidden?: boolean;
+  /** Original price (MRP), shown crossed out next to the price when it's higher. */
+  mrp?: number | null;
+  /** Slugs from OCCASIONS and RECIPIENTS, for "Shop by occasion" and "Shop for…". */
+  occasions?: string[];
+  recipients?: string[];
 };
+
+/** A customer review added by the shop in /admin (copied from WhatsApp, Google, etc.). */
+export type Review = { id: string; name: string; place: string; rating: number; text: string; product: string };
+
+export type Tag = { slug: string; name: string; emoji: string };
+
+export const OCCASIONS: Tag[] = [
+  { slug: "birthday", name: "Birthday", emoji: "🎂" },
+  { slug: "anniversary", name: "Anniversary", emoji: "💞" },
+  { slug: "wedding", name: "Wedding", emoji: "💍" },
+  { slug: "love", name: "Love & Valentine's", emoji: "❤️" },
+  { slug: "raksha-bandhan", name: "Raksha Bandhan", emoji: "🪢" },
+  { slug: "baby", name: "Baby & Naming", emoji: "👶" },
+  { slug: "parents", name: "Parents' Anniversary", emoji: "🙏" },
+  { slug: "return-gifts", name: "Return Gifts", emoji: "🎁" },
+  { slug: "corporate", name: "Corporate", emoji: "💼" },
+  { slug: "memorial", name: "In Loving Memory", emoji: "🕯️" },
+];
+
+export const RECIPIENTS: Tag[] = [
+  { slug: "mother", name: "Mother", emoji: "👩" },
+  { slug: "father", name: "Father", emoji: "👨" },
+  { slug: "wife", name: "Wife", emoji: "💃" },
+  { slug: "husband", name: "Husband", emoji: "🤵" },
+  { slug: "couple", name: "Couple", emoji: "💑" },
+  { slug: "sister", name: "Sister", emoji: "👧" },
+  { slug: "brother", name: "Brother", emoji: "👦" },
+  { slug: "friend", name: "Friend", emoji: "🤝" },
+  { slug: "kids", name: "Kids", emoji: "🧒" },
+  { slug: "colleague", name: "Colleague", emoji: "🧑‍💼" },
+];
+
+export const BUDGETS = [99, 199, 499, 999];
 
 export type Category = { slug: string; name: string; blurb: string; image: string };
 
@@ -43,7 +81,7 @@ const size = (prices?: (number | null)[]): ProductOption => ({
   values: FRAME_SIZES.map((label, i) => ({ label, price: prices?.[i] ?? null })),
 });
 
-export const builtInProducts: Product[] = [
+const products: Product[] = [
   {
     slug: "crystal-frame",
     name: "Golden Patti Crystal Photo Frame",
@@ -305,3 +343,32 @@ export const builtInProducts: Product[] = [
     featured: true,
   },
 ];
+
+// Starting tags for "Shop by occasion" / "Shop for…"; editable per product in /admin.
+const tags: Record<string, [occasions: string[], recipients: string[]]> = {
+  "crystal-frame": [["wedding", "anniversary", "birthday"], ["couple", "wife", "husband", "mother", "father"]],
+  "beading-crystal-frame": [["wedding", "anniversary"], ["couple", "wife", "husband"]],
+  "photo-frame": [["birthday", "anniversary", "parents", "memorial"], ["mother", "father", "friend", "sister", "brother"]],
+  "frame-6x8": [["birthday", "love"], ["sister", "friend", "couple"]],
+  "magical-photo-frame": [["anniversary", "parents", "birthday", "memorial"], ["mother", "father", "couple"]],
+  "box-frame-3d": [["baby", "birthday"], ["kids"]],
+  "collage-frame": [["birthday"], ["friend", "sister", "brother"]],
+  "wall-portrait-frame": [["parents", "anniversary", "memorial"], ["mother", "father"]],
+  "photo-light-lamp": [["anniversary", "birthday", "baby", "wedding"], ["couple", "wife", "husband", "mother"]],
+  "heart-photo-lamp": [["love", "anniversary", "wedding"], ["couple", "wife", "husband"]],
+  "photo-rakhi": [["raksha-bandhan"], ["brother"]],
+  "album-rakhi": [["raksha-bandhan"], ["brother"]],
+  "resin-photo-rakhi": [["raksha-bandhan"], ["brother"]],
+  "led-name-pen": [["return-gifts", "corporate", "birthday"], ["colleague", "friend", "brother", "father", "kids"]],
+  "name-gift-combo": [["birthday", "anniversary"], ["husband", "father", "brother"]],
+  "labubu-keychain": [["return-gifts", "birthday"], ["friend", "sister", "kids"]],
+  "pen-stand-calendar": [["corporate"], ["colleague", "father"]],
+  "book-labels": [["return-gifts"], ["kids"]],
+  "ai-surprise-video": [["wedding", "birthday", "baby", "memorial"], ["couple", "mother", "father"]],
+};
+
+export const builtInProducts: Product[] = products.map((p) => ({
+  ...p,
+  occasions: tags[p.slug]?.[0] ?? [],
+  recipients: tags[p.slug]?.[1] ?? [],
+}));

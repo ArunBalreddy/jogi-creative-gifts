@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { changePasswordAction, type FormState } from "@/app/admin/actions";
 import type { Product } from "@/content/catalog";
 import type { ShopSettings } from "@/content/site";
-import { Field, btnPrimary, input } from "./ui";
+import { Field, Toggle, btnPrimary, input } from "./ui";
 
 export function SettingsAdmin({
   settings,
@@ -32,6 +32,30 @@ export function SettingsAdmin({
           />
         </Field>
         <p className="text-xs text-muted">Every order and chat button on the site sends messages to this number.</p>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-line bg-white p-5">
+        <h3 className="font-display text-lg font-semibold">Gift wrap</h3>
+        <Toggle
+          checked={settings.giftWrap.enabled}
+          onChange={(enabled) => onChange({ ...settings, giftWrap: { ...settings.giftWrap, enabled } })}
+          label="Offer gift wrap on products"
+          hint="Customers can tick “Add gift wrap”"
+        />
+        {settings.giftWrap.enabled && (
+          <Field label="Gift wrap price (₹ per item)" hint="empty = confirmed on WhatsApp">
+            <input
+              value={settings.giftWrap.price ?? ""}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "");
+                onChange({ ...settings, giftWrap: { ...settings.giftWrap, price: v ? Number(v) : null } });
+              }}
+              inputMode="numeric"
+              className={input}
+              disabled={readOnly}
+            />
+          </Field>
+        )}
       </section>
 
       <section className="space-y-4 rounded-2xl border border-line bg-white p-5">

@@ -19,6 +19,13 @@ export function priceLabel(p: Product) {
   return varies ? `From ${rupees(from)}` : rupees(from);
 }
 
+/** "Save 35%" style discount when an MRP higher than the price is set. */
+export function discount(p: Product): { mrp: number; pct: number } | null {
+  const from = fromPrice(p);
+  if (!p.mrp || from === null || p.mrp <= from) return null;
+  return { mrp: p.mrp, pct: Math.round(((p.mrp - from) / p.mrp) * 100) };
+}
+
 /** Unit price for the chosen options: the last chosen option with a price wins, else the base price. */
 export function unitPrice(p: Product, choices: Record<string, string>): number | null {
   let price = p.price;
@@ -37,13 +44,15 @@ export type CartLine = {
   choices: Record<string, string>;
   name_text?: string;
   message?: string;
+  giftWrap?: boolean;
+  giftMessage?: string;
   photos: number;
   qty: number;
   unit: number | null;
 };
 
 export const lineKey = (l: Omit<CartLine, "key" | "qty">) =>
-  [l.slug, JSON.stringify(l.choices), l.name_text ?? "", l.message ?? ""].join("|");
+  [l.slug, JSON.stringify(l.choices), l.name_text ?? "", l.message ?? "", l.giftWrap ? "wrap" : "", l.giftMessage ?? ""].join("|");
 
 export type Customer = { name: string; phone: string; city: string; delivery: "pickup" | "courier"; date: string };
 
@@ -60,6 +69,8 @@ export function orderMessage(lines: CartLine[], c: Customer, siteUrl: string) {
     for (const [k, v] of Object.entries(l.choices)) out.push(`   ${k}: ${v}`);
     if (l.name_text) out.push(`   Name/text: ${l.name_text}`);
     if (l.message) out.push(`   Note: ${l.message}`);
+    if (l.giftWrap) out.push("   🎁 Gift wrap: Yes");
+    if (l.giftMessage) out.push(`   💌 Gift card message: ${l.giftMessage}`);
     if (l.photos > 0) out.push(`   📸 I'll send ${l.photos === 1 ? "1 photo" : `${l.photos} photos`} here`);
     out.push(`   ${siteUrl}/product/${l.slug}`);
   });

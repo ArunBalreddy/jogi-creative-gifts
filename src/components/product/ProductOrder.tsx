@@ -4,13 +4,15 @@ import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { BagIcon, WhatsAppIcon } from "@/components/icons";
 import type { Product } from "@/content/catalog";
+import type { ShopSettings } from "@/content/site";
 import { rupees, unitPrice } from "@/lib/shop";
+import ShareButtons from "./ShareButtons";
 
 const field =
   "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none";
 
 /** Options, personalisation and quantity → cart. "Order now" adds the gift and opens the order drawer. */
-export default function ProductOrder({ product }: { product: Product }) {
+export default function ProductOrder({ product, giftWrap }: { product: Product; giftWrap: ShopSettings["giftWrap"] }) {
   const { add, setOpen } = useCart();
   const [choices, setChoices] = useState<Record<string, string>>(() =>
     Object.fromEntries(product.options.map((o) => [o.name, o.values[0]?.label ?? ""])),
@@ -18,9 +20,13 @@ export default function ProductOrder({ product }: { product: Product }) {
   const [nameText, setNameText] = useState("");
   const [message, setMessage] = useState("");
   const [qty, setQty] = useState(1);
+  const [wrap, setWrap] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
   const [added, setAdded] = useState(false);
 
-  const unit = unitPrice(product, choices);
+  const base = unitPrice(product, choices);
+  // Gift wrap adds its price per item when one is set; otherwise it's confirmed in chat.
+  const unit = base !== null && wrap && typeof giftWrap.price === "number" ? base + giftWrap.price : base;
 
   function addToCart(openCart: boolean) {
     add({
@@ -30,6 +36,8 @@ export default function ProductOrder({ product }: { product: Product }) {
       choices,
       name_text: nameText.trim() || undefined,
       message: message.trim() || undefined,
+      giftWrap: (giftWrap.enabled && wrap) || undefined,
+      giftMessage: giftMessage.trim() || undefined,
       photos: product.photos,
       qty,
       unit,
@@ -81,6 +89,31 @@ export default function ProductOrder({ product }: { product: Product }) {
         </label>
       )}
 
+      <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
+        {giftWrap.enabled && (
+          <label className="flex cursor-pointer items-center gap-3 text-sm">
+            <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} className="h-5 w-5 accent-teal" />
+            <span>
+              <b>🎁 Add gift wrap</b>
+              <span className="ml-1.5 text-muted">
+                {typeof giftWrap.price === "number" ? `+${rupees(giftWrap.price)}` : "(price confirmed on WhatsApp)"}
+              </span>
+            </span>
+          </label>
+        )}
+        <label className="block text-sm">
+          <b>💌 Gift card message</b> <span className="text-muted">(optional — we&apos;ll write it on a card)</span>
+          <textarea
+            value={giftMessage}
+            onChange={(e) => setGiftMessage(e.target.value)}
+            maxLength={300}
+            rows={2}
+            placeholder="Happy Birthday Amma! Love, Ravi"
+            className={`${field} mt-2 resize-none`}
+          />
+        </label>
+      </div>
+
       {product.photos > 0 && (
         <p className="flex gap-3 rounded-2xl bg-gold/15 p-4 text-sm leading-relaxed text-ink/80">
           <span aria-hidden="true">📸</span>
@@ -127,6 +160,7 @@ export default function ProductOrder({ product }: { product: Product }) {
       <p className="text-xs leading-relaxed text-muted">
         No payment now. We confirm the design, price and delivery in WhatsApp, then you pay by UPI. Prepaid only — no COD.
       </p>
+      <ShareButtons name={product.name} slug={product.slug} />
     </div>
   );
 }

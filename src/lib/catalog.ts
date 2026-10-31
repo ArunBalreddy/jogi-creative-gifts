@@ -1,7 +1,16 @@
 // The shop's products, categories and settings, editable from /admin. Until the admin first saves,
 // they come from src/content/catalog.ts and src/content/site.ts.
 import { cacheLife, cacheTag } from "next/cache";
-import { builtInCategories, builtInProducts, type Category, type Product, type ProductOption } from "@/content/catalog";
+import {
+  OCCASIONS,
+  RECIPIENTS,
+  builtInCategories,
+  builtInProducts,
+  type Category,
+  type Product,
+  type ProductOption,
+  type Review,
+} from "@/content/catalog";
 import { defaultSettings, type ShopSettings } from "@/content/site";
 import { cloudinaryConfig } from "./cloudinary";
 import { readDoc, writeDoc } from "./storage";
@@ -14,6 +23,7 @@ export type Catalog = {
   categories: Category[];
   products: Product[];
   settings: ShopSettings;
+  reviews: Review[];
 };
 
 export function defaultCatalog(): Catalog {
@@ -23,6 +33,7 @@ export function defaultCatalog(): Catalog {
     categories: builtInCategories,
     products: builtInProducts,
     settings: defaultSettings,
+    reviews: [],
   };
 }
 
@@ -128,6 +139,9 @@ export function validateCatalog(input: unknown): Catalog {
     }));
     if (options.some((o) => o.values.length === 0)) throw new Error(`"${name}": every option needs at least one choice.`);
     const photos = Number(p.photos);
+    const mrp = price(p.mrp, `"${name}" MRP`);
+    const pick = (list: unknown, allowed: { slug: string }[]) =>
+      Array.isArray(list) ? allowed.filter((t) => list.includes(t.slug)).map((t) => t.slug) : [];
     return {
       slug: p.slug,
       name,
@@ -146,6 +160,9 @@ export function validateCatalog(input: unknown): Catalog {
       badge: text(p.badge, 24, `"${name}" badge`, false) || undefined,
       featured: Boolean(p.featured) || undefined,
       hidden: Boolean(p.hidden) || undefined,
+      mrp: mrp || undefined,
+      occasions: pick(p.occasions, OCCASIONS),
+      recipients: pick(p.recipients, RECIPIENTS),
     };
   });
 
@@ -160,7 +177,28 @@ export function validateCatalog(input: unknown): Catalog {
       productSlug: slugs.has(s.offer?.productSlug) ? s.offer.productSlug : "",
     },
     whatsapp,
+    giftWrap: {
+      enabled: s.giftWrap ? Boolean(s.giftWrap.enabled) : defaultSettings.giftWrap.enabled,
+      price: price(s.giftWrap?.price, "Gift wrap price"),
+    },
   };
+
+  const reviewIds = new Set<string>();
+  const reviews: Review[] = (Array.isArray(c.reviews) ? c.reviews : []).slice(0, 100).map((raw) => {
+    const r = raw as Review;
+    const id = typeof r?.id === "string" && /^[a-z0-9-]{1,40}$/.test(r.id) && !reviewIds.has(r.id) ? r.id : null;
+    if (!id) throw new Error("A review has an invalid id.");
+    reviewIds.add(id);
+    const rating = Math.round(Number(r.rating));
+    return {
+      id,
+      name: text(r.name, 40, "Reviewer name"),
+      place: text(r.place, 40, "Review place", false),
+      rating: rating >= 1 && rating <= 5 ? rating : 5,
+      text: text(r.text, 600, "Review text"),
+      product: slugs.has(r.product) ? r.product : "",
+    };
+  });
 
   return {
     version: 1,
@@ -168,5 +206,6 @@ export function validateCatalog(input: unknown): Catalog {
     categories,
     products,
     settings,
+    reviews,
   };
 }

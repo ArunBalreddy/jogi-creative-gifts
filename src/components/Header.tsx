@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import CartButton from "./cart/CartButton";
+import HeaderSearch from "./HeaderSearch";
 import MobileNav from "./MobileNav";
 
 export const nav = [
@@ -29,6 +30,7 @@ export default function Header({ announcement }: { announcement: string }) {
             ))}
           </nav>
           <div className="flex items-center gap-1">
+            <HeaderSearch />
             <CartButton />
             <MobileNav />
           </div>

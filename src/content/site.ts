@@ -30,6 +30,8 @@ export type ShopSettings = {
   /** Big promo banner on the homepage; empty title hides it. */
   offer: { title: string; text: string; productSlug: string };
   whatsapp: string;
+  /** Optional gift wrap offered on every product; price null = "price confirmed in chat". */
+  giftWrap: { enabled: boolean; price: number | null };
 };
 
 export const defaultSettings: ShopSettings = {
@@ -40,6 +42,7 @@ export const defaultSettings: ShopSettings = {
     productSlug: "photo-rakhi",
   },
   whatsapp: site.whatsapp,
+  giftWrap: { enabled: true, price: null },
 };
 
 export const steps = [

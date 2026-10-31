@@ -2,10 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { GiftIcon, PinIcon, WhatsAppIcon } from "@/components/icons";
 import ProductCard from "@/components/ProductCard";
+import ReviewCards, { Stars } from "@/components/ReviewCards";
+import { BUDGETS, OCCASIONS, RECIPIENTS } from "@/content/catalog";
 import { faqs, site, steps } from "@/content/site";
 import { getCatalog, visible } from "@/lib/catalog";
+import { fromPrice, rupees } from "@/lib/shop";
 
-const occasions = ["Birthdays", "Weddings", "Anniversaries", "Raksha Bandhan", "Baby milestones", "Parents' day", "Return gifts", "Corporate gifts"];
+const marquee = ["Birthdays", "Weddings", "Anniversaries", "Raksha Bandhan", "Baby milestones", "Parents' day", "Return gifts", "Corporate gifts"];
 
 export default async function Home() {
   const catalog = await getCatalog();
@@ -19,6 +22,11 @@ export default async function Home() {
     .filter((p, i, all): p is NonNullable<typeof p> => !!p?.images[0] && all.indexOf(p) === i)
     .slice(0, 3);
   const wa = catalog.settings.whatsapp;
+  const occasions = OCCASIONS.filter((o) => products.some((p) => p.occasions?.includes(o.slug)));
+  const recipients = RECIPIENTS.filter((r) => products.some((p) => p.recipients?.includes(r.slug)));
+  const budgets = BUDGETS.map((b) => ({ b, n: products.filter((p) => (fromPrice(p) ?? Infinity) <= b).length })).filter((x) => x.n > 0);
+  const reviews = catalog.reviews;
+  const avg = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
 
   return (
     <>
@@ -97,8 +105,8 @@ export default async function Home() {
       {/* ── Occasions marquee ── */}
       <div className="overflow-hidden border-y border-line bg-plum py-3 text-white" aria-label="Gifts for every occasion">
         <div className="marquee flex w-max gap-10 whitespace-nowrap text-sm font-medium">
-          {[...occasions, ...occasions].map((o, i) => (
-            <span key={i} className="flex items-center gap-10" aria-hidden={i >= occasions.length}>
+          {[...marquee, ...marquee].map((o, i) => (
+            <span key={i} className="flex items-center gap-10" aria-hidden={i >= marquee.length}>
               {o} <span className="text-gold">✦</span>
             </span>
           ))}
@@ -113,7 +121,7 @@ export default async function Home() {
             const count = products.filter((p) => p.category === c.slug).length;
             if (!count) return null;
             return (
-              <Link key={c.slug} href={`/shop#${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-sand sm:aspect-[5/4]">
+              <Link key={c.slug} href={`/shop?c=${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-sand sm:aspect-[5/4]">
                 {c.image && (
                   <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                 )}
@@ -128,6 +136,76 @@ export default async function Home() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+
+      {/* ── Occasion / person / budget ── */}
+      <section className="border-y border-line bg-white py-16">
+        <div className="mx-auto max-w-7xl space-y-14 px-4 sm:px-6">
+          {occasions.length > 0 && (
+            <div>
+              <SectionTitle eyebrow="Shop by occasion" title="What are you celebrating?" align="left" />
+              <div className="mt-6 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap">
+                {occasions.map((o) => (
+                  <Link
+                    key={o.slug}
+                    href={`/shop?occasion=${o.slug}`}
+                    className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-background px-5 py-3 font-medium transition-colors hover:border-teal hover:bg-teal/5"
+                  >
+                    <span className="text-xl" aria-hidden="true">
+                      {o.emoji}
+                    </span>
+                    {o.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recipients.length > 0 && (
+            <div>
+              <SectionTitle eyebrow="Shop for" title="Who is the gift for?" align="left" />
+              <div className="mt-6 grid grid-cols-4 gap-x-3 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
+                {recipients.map((r, i) => (
+                  <Link key={r.slug} href={`/shop?for=${r.slug}`} className="group flex flex-col items-center gap-2 text-center text-sm font-medium">
+                    <span
+                      className={`grid aspect-square w-full max-w-20 place-items-center rounded-full text-3xl transition-transform group-hover:-translate-y-1 ${
+                        ["bg-gold/25", "bg-teal/15", "bg-plum/15"][i % 3]
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {r.emoji}
+                    </span>
+                    {r.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {budgets.length > 0 && (
+            <div>
+              <SectionTitle eyebrow="Gifts under" title="Thoughtful picks for every budget" align="left" />
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {budgets.map(({ b, n }, i) => (
+                  <Link
+                    key={b}
+                    href={`/shop?under=${b}&sort=low`}
+                    className={`confetti group rounded-3xl p-5 transition-transform hover:-translate-y-1 sm:p-6 ${
+                      ["bg-gold/90 text-ink", "bg-teal text-white", "bg-plum text-white", "bg-ink text-white"][i % 4]
+                    }`}
+                  >
+                    <span className="block text-xs font-bold uppercase tracking-[0.2em] opacity-80">Under</span>
+                    <span className="mt-1 block font-display text-4xl font-semibold sm:text-5xl">{rupees(b)}</span>
+                    <span className="mt-3 block text-sm opacity-80">
+                      {n} {n === 1 ? "gift" : "gifts"} →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -216,6 +294,50 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+
+      {/* ── Reviews (only real ones, added in /admin) ── */}
+      {reviews.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionTitle eyebrow="Happy customers" title="What our customers say" align="left" />
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Stars rating={Math.round(avg)} className="text-lg" />
+              <b className="text-ink">{avg.toFixed(1)}</b> from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+            </p>
+          </div>
+          <div className="mt-10">
+            <ReviewCards reviews={reviews.slice(0, 6)} products={products} />
+          </div>
+        </section>
+      )}
+
+      {/* ── Corporate & bulk ── */}
+      <section className="mx-auto max-w-7xl px-4 pb-4 pt-16 sm:px-6">
+        <div className="grid items-center gap-6 rounded-[2rem] border border-line bg-white p-8 sm:p-10 md:grid-cols-[1.4fr_1fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">Corporate &amp; bulk orders</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight">Return gifts, office gifts &amp; events</h2>
+            <p className="mt-3 max-w-xl text-muted">
+              Name pens, pen stands with your logo, keychains and frames in bulk — for weddings, birthdays, schools and companies.
+              Special prices for larger orders.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <a
+              href={`https://wa.me/${wa}?text=${encodeURIComponent("Hi JOGI Creative Gifts! I'd like a quote for a bulk order:\nProduct:\nQuantity:\nNeeded by:")}`}
+              target="_blank"
+              rel="noopener"
+              className="flex items-center gap-2 rounded-full bg-wa px-6 py-3.5 font-semibold text-white hover:opacity-90"
+            >
+              <WhatsAppIcon /> Get a bulk quote
+            </a>
+            <Link href="/shop?occasion=corporate" className="rounded-full border border-line px-6 py-3.5 font-semibold hover:bg-sand">
+              Corporate gifts
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ── Visit us ── */}
       <section id="visit" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">

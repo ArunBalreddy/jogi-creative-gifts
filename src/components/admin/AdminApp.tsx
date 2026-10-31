@@ -7,10 +7,11 @@ import type { Catalog } from "@/lib/catalog";
 import type { StorageMode } from "@/lib/storage";
 import CategoriesAdmin from "./CategoriesAdmin";
 import ProductsAdmin from "./ProductsAdmin";
+import ReviewsAdmin from "./ReviewsAdmin";
 import { AccountAdmin, SettingsAdmin } from "./SettingsAdmin";
 import { btnGhost, btnPrimary } from "./ui";
 
-type Tab = "products" | "categories" | "settings" | "account";
+type Tab = "products" | "categories" | "reviews" | "settings" | "account";
 
 /** The whole shop is edited as one draft and saved with one button, so a half-finished edit never goes live. */
 export default function AdminApp({
@@ -55,6 +56,7 @@ export default function AdminApp({
   const tabs: { id: Tab; label: string }[] = [
     { id: "products", label: `Products (${draft.products.length})` },
     { id: "categories", label: "Categories" },
+    { id: "reviews", label: `Reviews (${draft.reviews.length})` },
     { id: "settings", label: "Shop settings" },
     { id: "account", label: "Account" },
   ];
@@ -121,6 +123,9 @@ export default function AdminApp({
             readOnly={readOnly}
             onChange={(categories) => setDraft((d) => ({ ...d, categories }))}
           />
+        )}
+        {tab === "reviews" && (
+          <ReviewsAdmin reviews={draft.reviews} products={draft.products} readOnly={readOnly} onChange={(reviews) => setDraft((d) => ({ ...d, reviews }))} />
         )}
         {tab === "settings" && (
           <SettingsAdmin settings={draft.settings} products={draft.products} readOnly={readOnly} onChange={(settings) => setDraft((d) => ({ ...d, settings }))} />

@@ -83,7 +83,7 @@ export default function CategoriesAdmin({
                 </div>
               )}
               <p className="text-xs text-muted">
-                {count} product{count === 1 ? "" : "s"} · link: /shop#{c.slug}
+                {count} product{count === 1 ? "" : "s"} · link: /shop?c={c.slug}
               </p>
             </div>
             <div className="flex gap-1 sm:flex-col">

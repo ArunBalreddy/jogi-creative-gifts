@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { Category, OptionValue, Product, ProductOption } from "@/content/catalog";
+import { OCCASIONS, RECIPIENTS, type Category, type OptionValue, type Product, type ProductOption, type Tag } from "@/content/catalog";
 import { priceLabel } from "@/lib/shop";
 import { Field, PhotoPicker, Toggle, btnGhost, btnPrimary, iconBtn, input, move } from "./ui";
 
@@ -170,6 +170,7 @@ function ProductEditor({
   const isNew = product.name === "";
   const [p, setP] = useState<Product>(product);
   const [price, setPrice] = useState(product.price === null ? "" : String(product.price));
+  const [mrp, setMrp] = useState(product.mrp ? String(product.mrp) : "");
   const [highlights, setHighlights] = useState(product.highlights.join("\n"));
   const [options, setOptions] = useState<OptionDraft[]>(product.options.map((o) => ({ name: o.name, text: optionToText(o.values) })));
   const [slugTouched, setSlugTouched] = useState(!isNew);
@@ -184,6 +185,8 @@ function ProductEditor({
     if (otherSlugs.includes(slug)) return setError(`Another product already uses the link name “${slug}”.`);
     const n = price.trim() === "" ? null : Number(price.replace(/[^\d.]/g, ""));
     if (n !== null && !Number.isFinite(n)) return setError("Price must be a number (or leave it empty for “Price on request”).");
+    const m = mrp.trim() === "" ? null : Number(mrp.replace(/[^\d.]/g, ""));
+    if (m !== null && !Number.isFinite(m)) return setError("MRP must be a number, or leave it empty.");
     const opts: ProductOption[] = options
       .map((o) => ({ name: o.name.trim(), values: textToValues(o.text) }))
       .filter((o) => o.name || o.values.length);
@@ -193,6 +196,7 @@ function ProductEditor({
       name,
       slug,
       price: n,
+      mrp: m || undefined,
       priceNote: p.priceNote?.trim() || undefined,
       badge: p.badge?.trim() || undefined,
       highlights: highlights.split("\n").map((h) => h.trim()).filter(Boolean).slice(0, 8),
@@ -239,6 +243,9 @@ function ProductEditor({
         </Field>
         <Field label="Price (₹)" hint="Empty = “Price on request”">
           <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="numeric" className={input} placeholder="e.g. 299" />
+        </Field>
+        <Field label="MRP (₹)" hint="optional — shown crossed out with “% off”">
+          <input value={mrp} onChange={(e) => setMrp(e.target.value)} inputMode="numeric" className={input} placeholder="e.g. 499" />
         </Field>
         <Field label="After the price" hint="optional">
           <input value={p.priceNote ?? ""} onChange={(e) => set("priceNote", e.target.value)} maxLength={20} className={input} placeholder="onwards / each" />
@@ -335,6 +342,9 @@ function ProductEditor({
         </Field>
       </div>
 
+      <TagPicker label="Occasions" hint="for “Shop by occasion”" tags={OCCASIONS} value={p.occasions ?? []} onChange={(v) => set("occasions", v)} />
+      <TagPicker label="Gift for" hint="for “Who is the gift for?”" tags={RECIPIENTS} value={p.recipients ?? []} onChange={(v) => set("recipients", v)} />
+
       <div className="grid gap-4 rounded-xl bg-sand/50 p-4 sm:grid-cols-2">
         <Toggle checked={!p.hidden} onChange={(v) => set("hidden", !v || undefined)} label="Show on the shop" hint="Off = hidden from customers" />
         <Toggle checked={!!p.featured} onChange={(v) => set("featured", v || undefined)} label="Bestseller" hint="Shown on the home page" />
@@ -362,6 +372,32 @@ function ProductEditor({
             Done
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function TagPicker({ label, hint, tags, value, onChange }: { label: string; hint: string; tags: Tag[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div>
+      <p className="text-sm font-semibold">
+        {label} <span className="ml-1 text-xs font-normal text-muted">{hint}</span>
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {tags.map((t) => {
+          const on = value.includes(t.slug);
+          return (
+            <button
+              key={t.slug}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? value.filter((x) => x !== t.slug) : [...value, t.slug])}
+              className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-teal bg-teal text-white" : "border-line bg-white hover:border-ink/40"}`}
+            >
+              {t.emoji} {t.name}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
