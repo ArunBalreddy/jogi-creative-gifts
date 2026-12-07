@@ -11,7 +11,7 @@ import {
   type ProductOption,
   type Review,
 } from "@/content/catalog";
-import { defaultSettings, type ShopSettings } from "@/content/site";
+import { defaultHero, defaultSettings, type HeroContent, type ShopSettings } from "@/content/site";
 import { cloudinaryConfig } from "./cloudinary";
 import { inboxList, readDoc, writeDoc } from "./storage";
 
@@ -204,6 +204,7 @@ export function validateCatalog(input: unknown): Catalog {
       price: price(s.giftWrap?.price, "Gift wrap price"),
     },
     reviewsAutoPublish: Boolean(s.reviewsAutoPublish),
+    hero: validateHero(s.hero, slugs),
   };
 
   const reviewIds = new Set<string>();
@@ -230,5 +231,29 @@ export function validateCatalog(input: unknown): Catalog {
     products,
     settings,
     reviews,
+  };
+}
+
+function validateHero(input: unknown, slugs: Set<string>): HeroContent {
+  if (!input || typeof input !== "object") return defaultHero;
+  const h = input as Partial<HeroContent>;
+  const stats = (Array.isArray(h.stats) ? h.stats : [])
+    .slice(0, 3)
+    .map((st) => ({ value: text(st?.value, 14, "Home page number", false), label: text(st?.label, 30, "Home page number label", false) }))
+    .filter((st) => st.value || st.label);
+  const cards = (Array.isArray(h.cards) ? h.cards : []).slice(0, 3).map((c) => ({
+    product: slugs.has(c?.product) ? c.product : "",
+    image: isImageUrl(c?.image) ? c.image : "",
+    caption: text(c?.caption, 40, "Home page photo caption", false),
+  }));
+  return {
+    eyebrow: text(h.eyebrow, 60, "Home page small label", false),
+    title: text(h.title, 50, "Home page headline"),
+    titleAccent: text(h.titleAccent, 40, "Home page headline (teal part)", false),
+    text: text(h.text, 260, "Home page description", false),
+    telugu: text(h.telugu, 120, "Home page Telugu line", false),
+    badge: text(h.badge, 20, "Home page sticker", false),
+    stats,
+    cards,
   };
 }

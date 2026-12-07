@@ -7,12 +7,13 @@ import type { Catalog } from "@/lib/catalog";
 import type { PendingReview } from "@/lib/reviews";
 import type { StorageMode } from "@/lib/storage";
 import CategoriesAdmin from "./CategoriesAdmin";
+import HeroAdmin from "./HeroAdmin";
 import ProductsAdmin from "./ProductsAdmin";
 import ReviewsAdmin from "./ReviewsAdmin";
 import { AccountAdmin, SettingsAdmin } from "./SettingsAdmin";
 import { btnGhost, btnPrimary } from "./ui";
 
-type Tab = "products" | "categories" | "reviews" | "settings" | "account";
+type Tab = "home" | "products" | "categories" | "reviews" | "settings" | "account";
 
 /** The whole shop is edited as one draft and saved with one button, so a half-finished edit never goes live. */
 export default function AdminApp({
@@ -60,6 +61,7 @@ export default function AdminApp({
   const tabs: { id: Tab; label: string }[] = [
     { id: "products", label: `Products (${draft.products.length})` },
     { id: "categories", label: "Categories" },
+    { id: "home", label: "Home page" },
     { id: "reviews", label: pending.length ? `Reviews · ${pending.length} new` : `Reviews (${draft.reviews.length})` },
     { id: "settings", label: "Shop settings" },
     { id: "account", label: "Account" },
@@ -118,6 +120,14 @@ export default function AdminApp({
             categories={draft.categories}
             readOnly={readOnly}
             onChange={(products) => setDraft((d) => ({ ...d, products }))}
+          />
+        )}
+        {tab === "home" && (
+          <HeroAdmin
+            hero={draft.settings.hero}
+            products={draft.products}
+            readOnly={readOnly}
+            onChange={(hero) => setDraft((d) => ({ ...d, settings: { ...d.settings, hero } }))}
           />
         )}
         {tab === "categories" && (

@@ -16,11 +16,19 @@ export default async function Home() {
   const featured = (products.some((p) => p.featured) ? products.filter((p) => p.featured) : products).slice(0, 8);
   const offerProduct = products.find((p) => p.slug === catalog.settings.offer.productSlug);
   const ai = products.find((p) => p.category === "ai-videos");
-  const heroPrints = ["crystal-frame", "heart-photo-lamp", "photo-rakhi"]
-    .map((s) => products.find((p) => p.slug === s))
-    .concat(products)
-    .filter((p, i, all): p is NonNullable<typeof p> => !!p?.images[0] && all.indexOf(p) === i)
-    .slice(0, 3);
+  const hero = catalog.settings.hero;
+  // The three photo cards chosen in /admin → Home page; any missing ones are filled with other products' photos.
+  const chosen = hero.cards
+    .map((c) => {
+      const p = products.find((x) => x.slug === c.product);
+      const image = c.image || p?.images[0];
+      return image ? { key: `${c.product}-${image}`, image, caption: c.caption || p?.name || "", href: p ? `/product/${p.slug}` : "/shop" } : null;
+    })
+    .filter((c): c is NonNullable<typeof c> => !!c);
+  const fillers = products
+    .filter((p) => p.images[0] && !chosen.some((c) => c.href === `/product/${p.slug}`))
+    .map((p) => ({ key: p.slug, image: p.images[0], caption: p.name, href: `/product/${p.slug}` }));
+  const heroPrints = [...chosen, ...fillers].slice(0, 3);
   const wa = catalog.settings.whatsapp;
   const occasions = OCCASIONS.filter((o) => products.some((p) => p.occasions?.includes(o.slug)));
   const recipients = RECIPIENTS.filter((r) => products.some((p) => p.recipients?.includes(r.slug)));
@@ -34,19 +42,20 @@ export default async function Home() {
       <section className="confetti relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 md:grid-cols-[1.05fr_1fr] md:pb-24 md:pt-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-teal/20 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-teal-deep">
-              <PinIcon className="h-3.5 w-3.5" /> Made in Tandur · Delivered all over India
-            </p>
+            {hero.eyebrow && (
+              <p className="inline-flex items-center gap-2 rounded-full border border-teal/20 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-teal-deep">
+                <PinIcon className="h-3.5 w-3.5" /> {hero.eyebrow}
+              </p>
+            )}
             <h1 className="mt-6 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-7xl">
-              Where every gift <span className="italic text-teal">tells a story</span>
+              {hero.title} {hero.titleAccent && <span className="italic text-teal">{hero.titleAccent}</span>}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Photo frames, crystal frames, photo lamps, rakhis and name gifts — personalised with your photos and made
-              with love by {site.owner} and team.
-            </p>
-            <p lang="te" className="mt-3 text-[15px] text-plum">
-              మీ ఫోటో పంపండి — మేము మీ కోసం ప్రత్యేకంగా తయారు చేస్తాం!
-            </p>
+            {hero.text && <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{hero.text}</p>}
+            {hero.telugu && (
+              <p lang="te" className="mt-3 text-[15px] text-plum">
+                {hero.telugu}
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/shop" className="rounded-full bg-ink px-7 py-3.5 font-semibold text-white transition-colors hover:bg-teal-deep">
                 Shop gifts
@@ -60,18 +69,16 @@ export default async function Home() {
                 <WhatsAppIcon /> Order on WhatsApp
               </a>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6 text-sm">
-              {[
-                ["150+", "AI videos delivered"],
-                ["₹49", "gifts start from"],
-                ["All India", "courier delivery"],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <dt className="whitespace-nowrap font-display text-xl font-semibold text-ink sm:text-2xl">{n}</dt>
-                  <dd className="mt-0.5 text-xs text-muted">{l}</dd>
-                </div>
-              ))}
-            </dl>
+            {hero.stats.length > 0 && (
+              <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6 text-sm">
+                {hero.stats.map((st, i) => (
+                  <div key={i}>
+                    <dt className="whitespace-nowrap font-display text-xl font-semibold text-ink sm:text-2xl">{st.value}</dt>
+                    <dd className="mt-0.5 text-xs text-muted">{st.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           <div className="relative mx-auto h-[420px] w-full max-w-[460px] sm:h-[520px]">
@@ -83,21 +90,23 @@ export default async function Home() {
               ][i];
               return (
                 <Link
-                  key={p.slug}
-                  href={`/product/${p.slug}`}
+                  key={p.key}
+                  href={p.href}
                   className={`print float absolute block rounded-2xl bg-white p-2 pb-9 ${place}`}
                   style={{ zIndex: i === 2 ? 3 : i + 1 }}
                 >
                   <span className="relative block aspect-[4/5] overflow-hidden rounded-xl">
-                    <Image src={p.images[0]} alt={p.name} fill priority sizes="(min-width: 768px) 260px, 50vw" className="object-cover" />
+                    <Image src={p.image} alt={p.caption} fill priority sizes="(min-width: 768px) 260px, 50vw" className="object-cover" />
                   </span>
-                  <span className="absolute inset-x-3 bottom-2 truncate text-center font-display text-sm italic text-muted">{p.name}</span>
+                  <span className="absolute inset-x-3 bottom-2 truncate text-center font-display text-sm italic text-muted">{p.caption}</span>
                 </Link>
               );
             })}
-            <span className="absolute -right-2 bottom-16 z-10 rotate-6 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink shadow-lg sm:right-0">
-              From ₹49
-            </span>
+            {hero.badge && (
+              <span className="absolute -right-2 bottom-16 z-10 rotate-6 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink shadow-lg sm:right-0">
+                {hero.badge}
+              </span>
+            )}
           </div>
         </div>
       </section>

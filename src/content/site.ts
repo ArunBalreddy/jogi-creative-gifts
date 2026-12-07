@@ -24,6 +24,48 @@ export const site = {
   youtube: "https://www.youtube.com/@jogieditsjogi",
 };
 
+export type HeroCard = {
+  /** Product the card opens (its main photo and name are used unless set below). */
+  product: string;
+  /** Optional photo just for the home page; empty = the product's main photo. */
+  image: string;
+  /** Optional caption under the photo; empty = the product name. */
+  caption: string;
+};
+
+/** The top section of the home page, editable in /admin → Home page. */
+export type HeroContent = {
+  eyebrow: string;
+  title: string;
+  /** Second part of the headline, shown in teal italics. */
+  titleAccent: string;
+  text: string;
+  telugu: string;
+  /** Yellow sticker on the photos, e.g. "From ₹49"; empty = hidden. */
+  badge: string;
+  stats: { value: string; label: string }[];
+  cards: HeroCard[];
+};
+
+export const defaultHero: HeroContent = {
+  eyebrow: "Made in Tandur · Delivered all over India",
+  title: "Where every gift",
+  titleAccent: "tells a story",
+  text: "Photo frames, crystal frames, photo lamps, rakhis and name gifts — personalised with your photos and made with love by Karthik Jogi and team.",
+  telugu: "మీ ఫోటో పంపండి — మేము మీ కోసం ప్రత్యేకంగా తయారు చేస్తాం!",
+  badge: "From ₹49",
+  stats: [
+    { value: "150+", label: "AI videos delivered" },
+    { value: "₹49", label: "gifts start from" },
+    { value: "All India", label: "courier delivery" },
+  ],
+  cards: [
+    { product: "crystal-frame", image: "", caption: "" },
+    { product: "heart-photo-lamp", image: "", caption: "" },
+    { product: "photo-rakhi", image: "", caption: "" },
+  ],
+};
+
 export type ShopSettings = {
   /** Thin strip above the header; empty hides it. */
   announcement: string;
@@ -34,6 +76,7 @@ export type ShopSettings = {
   giftWrap: { enabled: boolean; price: number | null };
   /** true: customers' reviews go live as soon as they're sent; false: they wait for the admin to publish them. */
   reviewsAutoPublish: boolean;
+  hero: HeroContent;
 };
 
 export const defaultSettings: ShopSettings = {
@@ -46,6 +89,7 @@ export const defaultSettings: ShopSettings = {
   whatsapp: site.whatsapp,
   giftWrap: { enabled: true, price: null },
   reviewsAutoPublish: false,
+  hero: defaultHero,
 };
 
 export const steps = [
